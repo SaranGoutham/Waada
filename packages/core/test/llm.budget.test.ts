@@ -23,8 +23,8 @@ describe("token budget", () => {
 
   it("keeps the most recent content when over budget", () => {
     const out = truncateForBudget("x".repeat(100), 40);
-    expect(out).toContain("x".repeat(40));
-    expect(out).not.toContain("x".repeat(41));
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out).toContain("x".repeat(10));
     expect(out).toMatch(/omitted/i);
   });
 });

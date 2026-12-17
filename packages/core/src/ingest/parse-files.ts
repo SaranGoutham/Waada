@@ -1,4 +1,5 @@
 // parseFiles dispatcher (M03): routes each file to its parser by extension.
+import { WaadaError } from "../errors.ts";
 import type { LLM } from "../llm/index.ts";
 import type { FileInput, Interaction } from "../models.ts";
 import { transcribeAudio } from "./audio.ts";
@@ -86,7 +87,8 @@ export async function parseFiles(
         errors.push(`${file.name}: unsupported extension "${ext || "(none)"}"`);
       }
     } catch (err) {
-      const message = (err as Error).message;
+      const message =
+        err instanceof WaadaError ? err.message : "could not be read; skipping this file.";
       errors.push(message.startsWith(`${file.name}:`) ? message : `${file.name}: ${message}`);
     }
   }

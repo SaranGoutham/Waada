@@ -29,7 +29,8 @@ function readDotEnv(root: string): Record<string, string | undefined> {
 function lookup(root: string): (name: string) => string | undefined {
   const fromFile = readDotEnv(root);
   return (name) => {
-    const value = process.env[name] ?? fromFile[name];
+    const fromEnv = process.env[name];
+    const value = fromEnv !== undefined && fromEnv.trim() !== "" ? fromEnv : fromFile[name];
     return value === undefined || value.trim() === "" ? undefined : value.trim();
   };
 }

@@ -191,7 +191,12 @@ export async function extract<T>(settings: LlmSettings, args: ExtractArgs<T>): P
   let lastError: unknown;
   for (const [index, modelId] of models.entries()) {
     try {
-      return await extractWithModel(settings, args, modelId);
+      const result = await extractWithModel(settings, args, modelId);
+      if (result !== null || index === models.length - 1) return result;
+      log.warn("LLM structured extraction falling back to configured model", {
+        model: models[index + 1],
+        previousModel: modelId,
+      });
     } catch (error) {
       if (error instanceof ConfigError) throw error;
       lastError = error;

@@ -107,7 +107,9 @@ export async function compare(
   deps?: AgentDeps,
 ): Promise<{ crm: string; summary: string; waada: string }> {
   const run = (leg: () => Promise<string>): Promise<string> =>
-    leg().catch((err) => (err instanceof Error ? err.message : String(err)));
+    leg().catch((err) =>
+      err instanceof WaadaError ? err.message : "This view could not be generated. Try again.",
+    );
   const crm = await run(() => baselineCrm(account, deps));
   const summary = await run(() => baselineSummary(account, deps));
   const waada = await run(async () => (await brief(account, deps)).markdown);

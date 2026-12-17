@@ -29,7 +29,8 @@ const SlackFile = z.union([
 ]);
 
 function tsToDate(ts: string): number {
-  return Number.parseFloat(ts) * 1000;
+  const ms = Number.parseFloat(ts) * 1000;
+  return Number.isFinite(ms) && !Number.isNaN(new Date(ms).getTime()) ? ms : Number.NaN;
 }
 
 function timeLabel(ms: number): string {

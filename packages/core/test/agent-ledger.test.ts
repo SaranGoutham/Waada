@@ -151,10 +151,11 @@ describe("commitmentLedger", () => {
     expect(occurrences).toBe(1);
   });
 
-  it("returns [] when extract yields null", async () => {
+  it("throws instead of presenting a partial ledger when extract yields null", async () => {
     const mem = await seededMemory();
-    const ledger = await commitmentLedger("acme", { memory: mem, llm: new FakeLLM() });
-    expect(ledger).toEqual([]);
+    await expect(commitmentLedger("acme", { memory: mem, llm: new FakeLLM() })).rejects.toThrow(
+      /incomplete/,
+    );
   });
 
   it("gives the extractor the v3 commitment and delivery rules", async () => {

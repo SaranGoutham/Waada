@@ -15,7 +15,15 @@ Date: 2026-12-17
   dedupe helper and test; no entrypoints or capture route.
 - Core audit fixes: `report()` implemented (brief + Hindsight reflect),
   OpenRouter OAuth-obtained keys accepted, audio transcription defaults
-  derived from the configured provider/key.
+  derived from the configured provider/key. A deeper audit then fixed:
+  data-path traversal into `llm.json`, concurrent-ingest serialisation and
+  partial-failure reporting, stakeholder head-truncation, Unicode-safe
+  commitment merging, ask citations matching included excerpts, friendly
+  error passthrough, credential redaction gaps, extract fallback on
+  malformed output, Redis invalid-data rejection, and parser guards.
+  Remaining audit notes (prompt budget caps on very large accounts, Slack
+  channel collisions on basename-only uploads, transcript front-matter
+  merging, memory bank cache invalidation) are listed as known limits.
 - UI/UX audit fixes across `apps/web`: loading/error/empty states, slug
   validation, contrast and focus fixes, real import drag-and-drop, dialog
   keyboard handling, removal of a discarded token field and dead buttons,
@@ -30,7 +38,7 @@ Date: 2026-12-17
 
 - `npx pnpm@12.6.0 check` — pass (2 Biome warnings for `!important` in the
   reduced-motion CSS rule).
-- `npx pnpm@12.6.0 test` — 214 unit tests pass (core 194, MCP 11, web 8,
+- `npx pnpm@12.6.0 test` — 221 unit tests pass (core 201, MCP 11, web 8,
   extension 1). No network in unit tests.
 - `npx pnpm@12.6.0 --filter web build` — production build pass.
 - Dev-server smoke: landing, dashboard, integrations, pipeline, settings,

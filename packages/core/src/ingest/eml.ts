@@ -45,10 +45,14 @@ const ENTITIES: Record<string, string> = {
   ldquo: '"',
 };
 
+function codePoint(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "�";
+}
+
 function decodeEntities(s: string): string {
   return s
-    .replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-fA-F]+);/g, (_, n: string) => String.fromCodePoint(Number.parseInt(n, 16)))
+    .replace(/&#(\d+);/g, (_, n: string) => codePoint(Number(n)))
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, n: string) => codePoint(Number.parseInt(n, 16)))
     .replace(/&([a-zA-Z]+);/g, (m, n: string) => ENTITIES[n] ?? m);
 }
 

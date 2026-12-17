@@ -8,6 +8,18 @@ import type { Memory } from "./index.ts";
 
 const log = createLogger("memory");
 
+function stripUrlCredentials(value: string): string {
+  try {
+    const url = new URL(value);
+    url.username = "";
+    url.password = "";
+    url.search = "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return value;
+  }
+}
+
 export const BANK_MISSION =
   "You are the continuity memory for a B2B sales deal. Track what the prospect said, what our team promised and whether it was delivered, objections raised and how they were resolved, stakeholder roles and sentiment, and how things changed over time.";
 
@@ -210,7 +222,7 @@ export class HindsightMemory implements Memory {
     }
     const suffix = status === undefined ? "" : ` (HTTP ${status})`;
     return new ExternalServiceError(
-      `Couldn't reach Hindsight at ${this.#baseUrl}${suffix}. Is the server running / is the API key right?`,
+      `Couldn't reach Hindsight at ${stripUrlCredentials(this.#baseUrl)}${suffix}. Is the server running / is the API key right?`,
       { cause: err },
     );
   }

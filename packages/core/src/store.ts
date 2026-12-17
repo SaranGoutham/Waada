@@ -6,7 +6,6 @@ import { Redis } from "@upstash/redis";
 import type { z } from "zod";
 import { getEnv } from "./config.ts";
 import { ConfigError, WaadaError } from "./errors.ts";
-import { log } from "./log.ts";
 
 interface RedisStoreClient {
   get<T>(key: string): Promise<T | null | undefined>;
@@ -31,14 +30,27 @@ function redisClient(): RedisStoreClient | undefined {
 }
 
 function redisKey(relPath: string): string {
-  return `waada:${relPath}`;
+  return `waada:${relPath
+    .split(/[\\/]+/)
+    .filter((seg) => seg !== "" && seg !== ".")
+    .join("/")}`;
+}
+
+function assertSafeRelPath(relPath: string): void {
+  const segments = relPath.split(/[\\/]+/);
+  if (isAbsolute(relPath) || segments.some((seg) => seg === ".." || seg === "")) {
+    throw new WaadaError(
+      `Invalid data file path "${relPath}": it must stay inside the data folder.`,
+    );
+  }
 }
 
 function resolveInDataDir(relPath: string): string {
+  assertSafeRelPath(relPath);
   const dataDir = getEnv().dataDir;
   const full = resolve(dataDir, relPath);
   const rel = relative(dataDir, full);
-  if (isAbsolute(relPath) || rel === "" || rel.startsWith("..") || isAbsolute(rel)) {
+  if (rel === "" || rel === ".." || rel.startsWith(`..${"/"}`) || isAbsolute(rel)) {
     throw new WaadaError(
       `Invalid data file path "${relPath}": it must stay inside the data folder.`,
     );
@@ -59,8 +71,9 @@ export async function readJson<T>(relPath: string, schema: z.ZodType<T>, fallbac
     if (data === null || data === undefined) return fallback;
     const parsed = schema.safeParse(data);
     if (!parsed.success) {
-      log.warn("Redis data has an unexpected format; using fallback.", { path: relPath });
-      return fallback;
+      throw new ConfigError(`Data in Redis for ${relPath} has an unexpected format.`, {
+        cause: parsed.error,
+      });
     }
     return parsed.data;
   }
@@ -106,6 +119,9 @@ async function renameWithRetry(from: string, to: string): Promise<void> {
 
 export async function writeJson<T>(relPath: string, value: T): Promise<void> {
   const file = resolveInDataDir(relPath);
+  if (JSON.stringify(value) === undefined) {
+    throw new WaadaError(`Refusing to write empty data to ${relPath}.`);
+  }
   const redis = redisClient();
   if (redis) {
     try {

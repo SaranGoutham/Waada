@@ -1,5 +1,6 @@
 // commitmentLedger (M05): recall → chunk → extract each chunk → merge → sort.
 import { z } from "zod";
+import { WaadaError } from "../errors.ts";
 import { createLLM } from "../llm/index.ts";
 import { createLogger } from "../log.ts";
 import { createMemory } from "../memory/index.ts";
@@ -24,7 +25,8 @@ type LedgerNow = string | number | Date;
 
 function nowMs(now?: LedgerNow): number {
   if (now === undefined) return Date.now();
-  return now instanceof Date ? now.getTime() : Date.parse(now as string);
+  if (now instanceof Date) return now.getTime();
+  return typeof now === "number" ? now : Date.parse(now);
 }
 
 /**
@@ -80,9 +82,9 @@ function mergeKey(c: CommitmentT): string {
     s
       .trim()
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
-  return `${norm(c.text)}|${norm(c.madeTo)}`;
+  return `${norm(c.text)}|${norm(c.madeTo)}|${c.date ?? ""}`;
 }
 
 /**
@@ -101,11 +103,19 @@ export function mergeCommitments(items: CommitmentT[]): CommitmentT[] {
       byKey.set(key, c);
       continue;
     }
+    const winner =
+      existing.status === "unclear" || c.status === "unclear"
+        ? existing.status === "unclear"
+          ? existing
+          : c
+        : c.status === "delivered"
+          ? c
+          : existing;
     byKey.set(key, {
       ...existing,
-      status: c.status === "delivered" ? "delivered" : existing.status,
-      evidence: c.status === "delivered" ? c.evidence : existing.evidence,
-      source: c.status === "delivered" ? c.source : existing.source,
+      status: winner.status,
+      evidence: winner.evidence,
+      source: winner.source,
       dueDate: existing.dueDate ?? c.dueDate,
     });
   }
@@ -148,7 +158,9 @@ export async function commitmentLedger(
         chunk: index + 1,
         chunks: chunks.length,
       });
-      continue;
+      throw new WaadaError(
+        "Could not read all of the account history, so the promise list may be incomplete. Try again.",
+      );
     }
     seen.push(...result.commitments);
   }

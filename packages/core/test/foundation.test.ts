@@ -302,7 +302,7 @@ describe("store", () => {
     expect(await readdir(dir)).toEqual([]);
   });
 
-  it("uses the Redis fallback when stored data is missing or invalid", async () => {
+  it("uses the Redis fallback when missing and rejects invalid stored data", async () => {
     vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.example.test");
     vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "test-token");
     expect(await readJson("missing.json", Sync, { cursor: "", count: 0 })).toEqual({
@@ -310,10 +310,9 @@ describe("store", () => {
       count: 0,
     });
     redisValues.set("waada:invalid.json", { cursor: 1 });
-    expect(await readJson("invalid.json", Sync, { cursor: "", count: 0 })).toEqual({
-      cursor: "",
-      count: 0,
-    });
+    await expect(readJson("invalid.json", Sync, { cursor: "", count: 0 })).rejects.toThrow(
+      ConfigError,
+    );
   });
 
   it("supports Vercel Marketplace KV credential aliases", async () => {
