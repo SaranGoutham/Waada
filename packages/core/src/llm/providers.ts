@@ -130,7 +130,8 @@ export function createLanguageModel(
     }
     case "openrouter": {
       const credential = settings.credentials.openrouter;
-      if (!credential?.apiKey || credential.via !== "key")
+      // A key from OpenRouter OAuth sign-in (via: "oauth") is a normal API key.
+      if (!credential?.apiKey)
         throw new ConfigError("Add an OpenRouter API key in Settings to use OpenRouter.");
       return createOpenRouter({ apiKey: credential.apiKey, compatibility: "strict" })(modelId);
     }
@@ -145,8 +146,23 @@ export function createLanguageModel(
   }
 }
 
+const DEFAULT_TRANSCRIPTION = {
+  groq: "whisper-large-v3-turbo",
+  openai: "whisper-1",
+} as const;
+
 export function createTranscriptionModel(settings: LlmSettings): TranscriptionModel {
-  const selection = settings.transcription;
+  // No explicit transcription choice: derive one from the configured provider
+  // or any saved Groq/OpenAI key, so audio import works out of the box (S4).
+  const selection =
+    settings.transcription ??
+    (settings.provider === "groq" || settings.provider === "openai"
+      ? { provider: settings.provider, model: DEFAULT_TRANSCRIPTION[settings.provider] }
+      : resolveGroqApiKey(settings)
+        ? { provider: "groq" as const, model: DEFAULT_TRANSCRIPTION.groq }
+        : settings.credentials.openai?.apiKey
+          ? { provider: "openai" as const, model: DEFAULT_TRANSCRIPTION.openai }
+          : undefined);
   if (!selection) throw new ConfigError("Add a Groq or OpenAI key in Settings to transcribe audio");
   if (selection.provider === "groq") {
     const key = resolveGroqApiKey(settings);

@@ -14,12 +14,4 @@ export { baselineCrm, baselineSummary, compare } from "./baselines.ts";
 export { brief } from "./brief.ts";
 export { landmines } from "./landmines.ts";
 export { commitmentLedger } from "./ledger.ts";
-
-const notImplemented = (): never => {
-  throw new Error("not implemented: agent");
-};
-
-/** Markdown, including reflect() "learned patterns". Should-have tier (§1a): not in this card. */
-export async function report(_account: string, _deps?: AgentDeps): Promise<string> {
-  return notImplemented();
-}
+export { report } from "./report.ts";
