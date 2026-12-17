@@ -2,7 +2,12 @@
 import type { LLM } from "../llm/index.ts";
 import type { Memory } from "../memory/index.ts";
 
-export type AgentDeps = { memory?: Memory; llm?: LLM };
+export type AgentDeps = {
+  memory?: Memory;
+  llm?: LLM;
+  /** Test seam / HubSpot override for the CRM baseline (M08c). */
+  crmFields?: (account: string) => Promise<Record<string, string>>;
+};
 
 export { ask } from "./ask.ts";
 export { baselineCrm, baselineSummary, compare } from "./baselines.ts";

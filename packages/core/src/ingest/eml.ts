@@ -15,7 +15,7 @@ function displayName(a: Address): string {
   return member ? (member.name !== "" ? member.name : member.address) : a.name;
 }
 
-function stripQuotedReplies(text: string): string {
+export function stripQuotedReplies(text: string): string {
   const lines = text.split(/\r?\n/);
   const kept: string[] = [];
   for (const line of lines) {
@@ -52,7 +52,7 @@ function decodeEntities(s: string): string {
     .replace(/&([a-zA-Z]+);/g, (m, n: string) => ENTITIES[n] ?? m);
 }
 
-function htmlToText(html: string): string {
+export function htmlToText(html: string): string {
   const noStyle = html
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<script[\s\S]*?<\/script>/gi, " ");

@@ -2,6 +2,7 @@
 export * from "./accounts.ts";
 export * from "./agent/index.ts";
 export * from "./config.ts";
+export * from "./connectors/index.ts";
 export * from "./errors.ts";
 export * from "./ingest/index.ts";
 export * from "./llm/index.ts";

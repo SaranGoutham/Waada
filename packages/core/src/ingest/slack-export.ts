@@ -111,3 +111,48 @@ function dayInFileName(name: string): string | null {
   const m = /(20\d\d-\d\d-\d\d)/.exec(name);
   return m?.[1] ?? null;
 }
+
+export interface SlackDayMessage {
+  name: string;
+  text: string;
+  /** Epoch milliseconds. */
+  ms: number;
+}
+
+/**
+ * Groups normalized Slack messages into one Interaction per UTC day, in the
+ * exact shape parseSlackExport produces. Shared with the Slack API connector
+ * (M08a) so export and API imports dedupe against each other.
+ */
+export function groupSlackMessages(
+  account: string,
+  channel: string,
+  messages: SlackDayMessage[],
+  source: "slack_export" | "slack_api",
+): Interaction[] {
+  const byDay = new Map<string, SlackDayMessage[]>();
+  for (const message of [...messages].sort((a, b) => a.ms - b.ms)) {
+    if (message.text.trim() === "" || Number.isNaN(message.ms)) continue;
+    const day = dayLabel(message.ms);
+    byDay.set(day, [...(byDay.get(day) ?? []), message]);
+  }
+  return [...byDay.entries()].map(([day, dayMessages]) => {
+    const participants: string[] = [];
+    const lines: string[] = [];
+    for (const message of dayMessages) {
+      if (!participants.includes(message.name)) participants.push(message.name);
+      lines.push(`${timeLabel(message.ms)} ${message.name}: ${message.text.replace(/\s+/g, " ")}`);
+    }
+    const earliest = dayMessages[0]?.ms ?? 0;
+    return {
+      account,
+      sourceId: `slack:${channel}:${day}`,
+      type: "slack" as const,
+      date: new Date(earliest).toISOString(),
+      title: channel === "unknown" ? `Slack — ${day}` : `#${channel} — ${day}`,
+      participants,
+      content: lines.join("\n"),
+      source,
+    };
+  });
+}

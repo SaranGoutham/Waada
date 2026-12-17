@@ -2,6 +2,8 @@
 // Both baselines answer the brief prompt WITHOUT Hindsight: baselineCrm sees only
 // CRM fields, baselineSummary sees all raw text. Neither may touch memory.
 import { z } from "zod";
+import { getEnv } from "../config.ts";
+import { crmFields as hubspotCrmFields } from "../connectors/hubspot.ts";
 import { WaadaError } from "../errors.ts";
 import { truncateForBudget } from "../llm/budget.ts";
 import { createLLM } from "../llm/index.ts";
@@ -61,9 +63,31 @@ async function rawTranscript(account: string): Promise<string> {
   return truncated;
 }
 
-/** CRM fields only — the CRM-only baseline. Never calls memory. */
+/**
+ * CRM fields only — the CRM-only baseline. Never calls memory.
+ * When HubSpot is configured and the imported crm.json carries a
+ * hubspot_deal_id (or dealId), live HubSpot fields replace the file (M08c).
+ */
 export async function baselineCrm(account: string, deps?: AgentDeps): Promise<string> {
   const llm = deps?.llm ?? (await createLLM());
+  if (deps?.crmFields) {
+    const live = await deps.crmFields(account);
+    const fields = Object.entries(live)
+      .map(([key, value]) => `${key}: ${value}`)
+      .join("\n");
+    return llm.chat({ system: BRIEF_SYSTEM, user: baselineCrmUser(fields) });
+  }
+  if (getEnv().hubspotToken) {
+    const record = await readJson(`crm/${account}.json`, CRM_FIELDS, {});
+    const dealId = record.hubspot_deal_id ?? record.dealId ?? record.hubspotDealId;
+    if (typeof dealId === "string" && dealId.trim() !== "") {
+      const live = await hubspotCrmFields(account, { dealId });
+      const fields = Object.entries(live)
+        .map(([key, value]) => `${key}: ${value}`)
+        .join("\n");
+      return llm.chat({ system: BRIEF_SYSTEM, user: baselineCrmUser(fields) });
+    }
+  }
   const fields = await readCrmFields(account);
   return llm.chat({ system: BRIEF_SYSTEM, user: baselineCrmUser(fields) });
 }
