@@ -11,6 +11,11 @@ apps/web/**   except  apps/web/src/routes/api/auth/**   (M02b)
 ```
 Dependencies: TanStack Start (and what its official scaffold installs), Tailwind CSS, shadcn/ui components (S6, S17). Anything else (charts, markdown renderer, drag-and-drop, icons) → **proposal first** (AGENTS.md rule 3).
 
+## MVP scope (AGENTS.md §1a)
+
+**Build for the MVP:** `/`, `/accounts/$slug` (Brief), `/accounts/$slug/commitments`, `/accounts/$slug/import` (file upload only; no connector Sync buttons), `/accounts/$slug/ask`, `/accounts/$slug/compare`, `/settings/llm` (API keys only; no sign-in buttons).
+**Should-have, later:** `/accounts/$slug/report`, sign-in button slots for M02b. **Post-MVP:** `/settings/connectors`, connector Sync buttons.
+
 ## Pages
 
 | Route | Content |
@@ -35,7 +40,7 @@ Dependencies: TanStack Start (and what its official scaffold installs), Tailwind
 
 ## Acceptance
 
-- [ ] `pnpm --filter web dev` → import `seed/acme` through the UI → the Brief page's first row is the open Sep 2 commitment (with M01–M05 merged). Screenshots in your report.
+- [ ] `pnpm --filter web dev` → import `seed/acme` through the UI → the Brief page's first row is the open Sep 2 commitment (with M01–M05 done on `dev`). Screenshots in your report.
 - [ ] Works with the fakes when core isn't ready: a dev flag `WAADA_FAKE_CORE=1` wires `FakeMemory`/`FakeLLM` with sample data, so UI work isn't blocked
 - [ ] `pnpm check` clean; component tests for the commitments table and import preview (Vitest + Testing Library only if approved via proposal; otherwise test pure formatting functions)
 
