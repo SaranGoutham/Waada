@@ -4,12 +4,12 @@
 // Needs HINDSIGHT_BASE_URL (+ HINDSIGHT_API_KEY for Cloud) and an LLM: GROQ_API_KEY (env or .env),
 // else the saved `.waada/llm.json` from Settings → LLM. Skips with a note when either is missing.
 //
-// Isolation: the agent sees account "acme" (so baselines read seed/acme/crm.json), but a memory
+// Isolation: the agent sees account "acme" (seed crm.json is copied into the temp data dir), but a memory
 // wrapper stores everything in bank "waada-acme-e2e", leaving a UI-imported "acme" bank untouched.
 // The dedupe manifest and LLM settings live in a temp data dir. Retains are sync (~10–20 s each on
 // Cloud), so the ingest step takes several minutes.
 import { readFileSync } from "node:fs";
-import { copyFile, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,6 +107,8 @@ live("e2e: seed/acme through real Hindsight + LLM", () => {
       await copyFile(savedLlmSettings, join(dataDir, "llm.json"));
       console.info("e2e LLM: saved .waada/llm.json");
     }
+    await mkdir(join(dataDir, "crm"), { recursive: true });
+    await copyFile(join(SEED, "crm.json"), join(dataDir, "crm", `${ACCOUNT}.json`));
     llm = await createLLM();
     await memory.deleteBank(ACCOUNT).catch(() => {}); // fresh bank, even after a failed run
   }, 2 * MINUTE);
@@ -176,7 +178,9 @@ live("e2e: seed/acme through real Hindsight + LLM", () => {
       console.info("compare:", JSON.stringify(columns, null, 2));
       for (const key of ["crm", "summary", "waada"] as const) {
         expect(columns[key].trim().length, key).toBeGreaterThan(0);
+        expect(columns[key], key).not.toMatch(/No CRM record imported|could not|unavailable/i);
       }
+      expect(columns.crm).toMatch(/Acme|Evaluation|86,?000/i);
     },
     10 * MINUTE,
   );

@@ -2,12 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fakeAnswer, fakeBrief, fakeCompare } from "./fake-agent";
 
-const AccountInput = z.object({ name: z.string().min(1) });
+const AccountInput = z.object({ name: z.string().trim().min(1, "Account name is required.") });
 const AccountSlug = z.object({ account: z.string().min(1) });
 const AskInput = AccountSlug.extend({ question: z.string().min(1) });
 const SettingsInput = z.object({
-  model: z.string().min(1),
-  fallbackModel: z.string(),
+  model: z.string().trim().min(1, "Model is required."),
+  fallbackModel: z.string().trim(),
   apiKey: z.string(),
 });
 const ImportInput = AccountSlug.extend({
@@ -45,7 +45,16 @@ export const getAccounts = createServerFn({ method: "GET" }).handler(async () =>
 export const createAccount = createServerFn({ method: "POST" })
   .validator(AccountInput)
   .handler(async ({ data }) => {
-    return invoke(({ upsertAccount }) => upsertAccount(data));
+    return invoke(async ({ listAccounts, slugify, upsertAccount, WaadaError }) => {
+      const slug = slugify(data.name);
+      const existing = (await listAccounts()).find((account) => account.slug === slug);
+      if (existing) {
+        throw new WaadaError(
+          `An account named "${existing.name}" already exists. Open it from the account list.`,
+        );
+      }
+      return upsertAccount(data);
+    });
   });
 export const getBrief = createServerFn({ method: "GET" })
   .validator(AccountSlug)
@@ -56,7 +65,7 @@ export const getAnswer = createServerFn({ method: "POST" })
   .validator(AskInput)
   .handler(async ({ data }) => {
     return fakeCore()
-      ? fakeAnswer(data.question)
+      ? fakeAnswer(data.account, data.question)
       : invoke(({ ask }) => ask(data.account, data.question));
   });
 export const getCompare = createServerFn({ method: "GET" })
@@ -76,7 +85,7 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
     return {
       model: value.model,
       fallbackModel: value.fallbackModel ?? "",
-      groqConfigured: Boolean(value.credentials.groq),
+      groqConfigured: Boolean(value.credentials.groq || getEnv().groqApiKey),
       groqKeySource,
     };
   });

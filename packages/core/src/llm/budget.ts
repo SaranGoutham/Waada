@@ -39,6 +39,14 @@ export const MAX_PROMPT_CHARS = MAX_INPUT_TOKENS * CHARS_PER_TOKEN; // 12,500
  */
 export function truncateForBudget(text: string, budget: number): string {
   if (text.length <= budget) return text;
-  const kept = text.slice(text.length - budget);
-  return `… [showing the most recent ${budget} of ${text.length} characters; earlier text omitted]\n${kept}`;
+  const marker = `… [earlier text omitted]\n`;
+  const kept = text.slice(text.length - Math.max(0, budget - marker.length));
+  return `${marker}${kept}`;
+}
+
+/** Keeps the first `budget` characters (relevance-ranked hits: best first). */
+export function truncateHeadForBudget(text: string, budget: number): string {
+  if (text.length <= budget) return text;
+  const marker = `\n… [later text omitted]`;
+  return `${text.slice(0, Math.max(0, budget - marker.length))}${marker}`;
 }

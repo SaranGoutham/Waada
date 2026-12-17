@@ -34,7 +34,7 @@ select {
 }
 .page-eyebrow,
 .nav-label {
-  color: #777774;
+  color: #6b6b68;
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -129,4 +129,39 @@ select {
   50% {
     opacity: 0.52;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: #171716;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 50;
+}
+.skip-link:focus {
+  left: 0;
+}
+.alert-error {
+  border: 1px solid #f3c2c0;
+  background: #fdf0ef;
+  color: #8c2725;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+.alert-success {
+  border: 1px solid #cfe0cc;
+  background: #edf3ec;
+  color: #2f5c33;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
 }

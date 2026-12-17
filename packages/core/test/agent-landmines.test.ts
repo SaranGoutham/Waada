@@ -39,9 +39,10 @@ describe("landmines", () => {
     expect(mines).toEqual([PRICING]);
   });
 
-  it("returns [] when extract yields null", async () => {
+  it("throws instead of returning [] when extract yields null", async () => {
     const mem = await seededMemory();
-    const mines = await landmines("acme", { memory: mem, llm: new FakeLLM() });
-    expect(mines).toEqual([]);
+    await expect(landmines("acme", { memory: mem, llm: new FakeLLM() })).rejects.toThrow(
+      /resolved objections/,
+    );
   });
 });

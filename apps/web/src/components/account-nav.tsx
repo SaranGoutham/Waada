@@ -43,7 +43,7 @@ export function AccountHeader({
   action?: React.ReactNode;
 }) {
   const summary = interactions
-    ? `${interactions} ${interactions === 1 ? "item" : "items"} · last import ${
+    ? `${interactions} ${interactions === 1 ? "source" : "sources"} · latest source ${
         sourceDisplay(latestInteraction ?? "").date ?? "—"
       }`
     : "No files yet";
@@ -61,8 +61,7 @@ export function SampleBanner({ active }: { active: boolean }) {
   if (!active) return null;
   return (
     <p role="status" className="mb-5 border border-[#eaeaea] bg-[#f7f6f3] px-4 py-3 text-sm">
-      Sample data is active. Brief, Ask, and Compare use deterministic examples until the agent core
-      is available.
+      Sample data is active. Brief, Promises, Ask, and Compare use deterministic examples.
     </p>
   );
 }
@@ -79,7 +78,9 @@ export function SourceChip({ source }: { source: string }) {
     <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#f7f6f3] px-2.5 py-1 text-xs font-medium text-[#5f5f5b]">
       <Icon size={14} weight="bold" aria-hidden="true" />
       {detail.date ? <span>{detail.date}</span> : null}
-      <span className="truncate">{detail.title}</span>
+      <span className="truncate" title={detail.title}>
+        {detail.title}
+      </span>
     </span>
   );
 }

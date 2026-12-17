@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { getEnv } from "../config.ts";
+import { WaadaError } from "../errors.ts";
 import { readJson, writeJson } from "../store.ts";
 
 const ApiKey = z.object({ apiKey: z.string().min(1) });
@@ -36,6 +37,9 @@ export async function getLlmSettings(): Promise<LlmSettings> {
 }
 
 export async function saveLlmSettings(settings: LlmSettings): Promise<void> {
+  if (JSON.stringify(settings).includes("[redacted]")) {
+    throw new WaadaError("Refusing to save redacted settings over stored credentials.");
+  }
   const parsed = LlmSettings.parse(settings);
   await writeJson("llm.json", parsed);
 }
@@ -53,14 +57,39 @@ export function redactedSettings(settings: LlmSettings): LlmSettings {
   }
   if (redacted.credentials.openrouter) redacted.credentials.openrouter.apiKey = "[redacted]";
   if (redacted.credentials.chatgpt) redactOpaqueCredentials(redacted.credentials.chatgpt);
+  if (redacted.credentials.ollama) {
+    redacted.credentials.ollama.baseUrl = stripUrlCredentials(redacted.credentials.ollama.baseUrl);
+  }
   return redacted;
+}
+
+function stripUrlCredentials(value: string): string {
+  try {
+    const url = new URL(value);
+    url.username = "";
+    url.password = "";
+    url.search = "";
+    return url.toString().replace(/\/$/, "");
+  } catch {
+    return value;
+  }
 }
 
 function redactOpaqueCredentials(value: Record<string, unknown>): void {
   for (const [key, child] of Object.entries(value)) {
-    if (/key|token|secret|password|authorization|cookie/i.test(key)) {
+    if (
+      /key|token|secret|password|authorization|cookie|refresh|bearer|session|credential|auth/i.test(
+        key,
+      )
+    ) {
       value[key] = "[redacted]";
-    } else if (child && typeof child === "object" && !Array.isArray(child)) {
+    } else if (Array.isArray(child)) {
+      for (const entry of child) {
+        if (entry && typeof entry === "object") {
+          redactOpaqueCredentials(entry as Record<string, unknown>);
+        }
+      }
+    } else if (child && typeof child === "object") {
       redactOpaqueCredentials(child as Record<string, unknown>);
     }
   }

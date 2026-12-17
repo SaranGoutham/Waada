@@ -1,113 +1,95 @@
-# Setup Guide
+# Setup
 
-Everything you need to run Waada locally in VS Code. Estimated time: **20 minutes**.
+Fresh clone to a working brief: install, point Waada at Hindsight, add one
+LLM key, import the seed data. Target: under 30 minutes.
 
----
+## Prerequisites
 
-## 1. Prerequisites
+- Node.js 22 or newer
+- pnpm (`corepack enable`, or install pnpm 12)
+- A Hindsight endpoint: [Hindsight Cloud](https://hindsight.vectorize.io/)
+  or a local Hindsight in Docker
+- One LLM API key. Groq is the default; OpenAI, Anthropic, Google,
+  OpenRouter, and local Ollama are also supported by the core, with Groq
+  exposed in Settings today.
 
-- **Python 3.11+** — check with `python --version`
-- **VS Code** with extensions:
-  - *Python* (Microsoft) + *Pylance*
-  - *Markdown All in One* (nice for these docs)
-  - *Even Better TOML* (optional)
-- **Git**
-
-## 2. Initialize the project
-
-```bash
-mkdir waada && cd waada
-git init
-python -m venv .venv
-
-# Activate:
-# macOS/Linux:
-source .venv/bin/activate
-# Windows (PowerShell):
-# .venv\Scripts\Activate.ps1
-
-pip install hindsight-client groq python-dotenv typer rich
-pip freeze > requirements.txt
-```
-
-Recommended `.gitignore`:
-
-```
-.venv/
-.env
-__pycache__/
-*.pyc
-```
-
-## 3. Get a Hindsight instance
-
-**Option A — Hindsight Cloud (fastest):**
-1. Register at **https://ui.hindsight.vectorize.io**
-2. Apply promo code **`MEMHACK99`** in the **Billing** section → $50 free credits
-3. Create an **API key** in the dashboard (Settings → API Keys)
-4. Note the **API endpoint URL** shown in the dashboard
-
-**Option B — Open-source locally (Docker):** follow the installation guide at https://hindsight.vectorize.io/developer/installation — the server defaults to `http://localhost:8888`.
-
-**Option C — Embedded (no server):** `pip install hindsight-all` runs a Hindsight server inside your Python process — handy for smoke tests. See https://hindsight.vectorize.io/sdks/hindsight-all
-
-## 4. Get a Groq API key
-
-1. Sign up at **https://groq.com/** → create an API key in the console
-2. Recommended models: `openai/gpt-oss-120b` or `qwen/qwen3-32b` (generous free tier, very fast)
-
-## 5. Configure environment
-
-Copy `.env.example` → `.env` and fill it in:
+## Install
 
 ```bash
+git clone https://github.com/SaranGoutham/Waada.git
+cd Waada
+pnpm install
 cp .env.example .env
 ```
 
-| Variable | What it is |
-|---|---|
-| `HINDSIGHT_BASE_URL` | Cloud endpoint from the dashboard, or `http://localhost:8888` for local |
-| `HINDSIGHT_API_KEY` | Your Hindsight Cloud API key (leave blank for local OSS without auth) |
-| `GROQ_API_KEY` | Your Groq API key |
-| `WAADA_LLM_MODEL` | `openai/gpt-oss-120b` (default) or `qwen/qwen3-32b` |
+## Configure Hindsight
 
-## 6. Smoke test
-
-Create `tests/test_smoke.py` (or run inline) to verify the whole chain:
-
-```python
-from hindsight_client import Hindsight
-
-client = Hindsight(
-    base_url="<your HINDSIGHT_BASE_URL>",
-    api_key="<your HINDSIGHT_API_KEY>",   # omit for local OSS without auth
-)
-
-client.retain(bank_id="waada-smoke-test", content="Priya is the champion for the Acme deal.")
-results = client.recall(bank_id="waada-smoke-test", query="Who is the champion?")
-for r in results.results:
-    print(r.text)
-```
+In `.env`:
 
 ```bash
-python tests/test_smoke.py
-# Expect: "Priya is the champion for the Acme deal." (or close paraphrase)
+# Hindsight Cloud URL from the dashboard, or http://localhost:8888 for local Docker
+HINDSIGHT_BASE_URL=
+# Cloud API key; leave empty for a local install without auth
+HINDSIGHT_API_KEY=
 ```
 
-✅ If that prints, your memory layer works — proceed to **TASKS.md**.
+## Configure the LLM
 
-## Troubleshooting
+Either set `GROQ_API_KEY` in `.env`, or start the app and paste the key in
+**Settings → LLM** (stored in `.waada/llm.json`, gitignored; a Settings key
+wins over the env fallback). Default model `openai/gpt-oss-120b`, fallback
+`openai/gpt-oss-20b`.
 
-| Symptom | Fix |
-|---|---|
-| 401/403 from Hindsight | API key missing/wrong; confirm the key + endpoint match the dashboard |
-| Connection refused (local) | Server not running — `docker ps`; check https://hindsight.vectorize.io/developer/installation |
-| Groq 400 on function calling | Expected sometimes — ensure `llm.py` retries and falls back to plain completion (see ARCHITECTURE.md) |
-| Slow first recall | Hindsight consolidates on write; give seeding a moment to finish (`retain_async=False` keeps it synchronous) |
+## Run
 
-## Key references
+```bash
+pnpm --filter web dev
+```
 
-- Hindsight docs: https://hindsight.vectorize.io/
-- Python SDK: https://hindsight.vectorize.io/sdks/python
-- GitHub: https://github.com/vectorize-io/hindsight
-- Agent memory primer: https://vectorize.io/what-is-agent-memory
+Open <http://localhost:3000>, choose **Open dashboard**, create an account
+(e.g. "Acme Corp"), and on the **Sources** tab import the files under
+`seed/acme/` (emails, `slack/deal-acme/*.json`, transcripts, and `crm.json`).
+Then open **Brief**, **Promises**, **Ask** ("What changed since July?"), and
+**Compare**.
+
+Production build:
+
+```bash
+pnpm --filter web build
+```
+
+## MCP server
+
+```bash
+node packages/mcp/src/index.ts
+```
+
+Client configuration for Claude Code, Claude Desktop, Codex, and OpenCode:
+[docs/mcp.md](docs/mcp.md).
+
+## Connectors (on hold)
+
+Slack, Gmail, and HubSpot connector cores exist with setup guides —
+[Slack](docs/connectors/slack.md), [Gmail](docs/connectors/gmail.md),
+[HubSpot](docs/connectors/hubspot.md) — but web connect/sync wiring is on
+hold. File import is the supported path.
+
+## Data and secrets
+
+- `.env` holds Hindsight and optional connector secrets. Never commit it.
+- `.waada/` (gitignored) holds local app data: accounts, dedupe manifest,
+  imported interactions, LLM settings/keys, connector sync state.
+- The hosted deployment can use Upstash Redis instead of `.waada/` files
+  (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+
+## Tests
+
+```bash
+pnpm check       # Biome + typecheck for every package
+pnpm test        # unit tests, no network
+pnpm test:live   # live tests; need real Hindsight/LLM/connector credentials
+```
+
+Live tests skip themselves when their credentials are absent. The end-to-end
+live test ingests `seed/acme` into a throwaway bank and checks the brief,
+ask, and compare against `seed/acme/EXPECTED.md`.

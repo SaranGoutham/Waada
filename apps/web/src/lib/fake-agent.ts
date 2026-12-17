@@ -31,12 +31,12 @@ export function fakeBrief(account: string): Brief {
   };
 }
 
-export function fakeAnswer(question: string): Answer {
+export function fakeAnswer(account: string, question: string): Answer {
   const changed = /changed|july/i.test(question);
   return {
     text: changed
-      ? "The timeline moved from a Q3 target to Q4 after Acme's security and procurement review."
-      : "Our open promise is to send Acme the SOC 2 Type II report by Sep 12.",
+      ? `The timeline moved from a Q3 target to Q4 after ${account}'s security and procurement review.`
+      : `Our open promise is to send ${account} the SOC 2 Type II report by Sep 12.`,
     citations: changed
       ? ["Acme timeline — Aug 20", "Security docs follow-up — Sep 2"]
       : [commitment.source],
@@ -45,9 +45,9 @@ export function fakeAnswer(question: string): Answer {
 
 export function fakeCompare() {
   return {
-    crm: "CRM-only view\n\nStage: Procurement\nTarget close: Q4",
-    summary: "Summary-only view\n\nAcme discussed security, procurement, and pricing.",
+    crm: "Stage: Procurement\nTarget close: Q4",
+    summary: "Acme discussed security, procurement, and pricing.",
     waada:
-      "Waada view\n\nOpen commitment: send the SOC 2 Type II report by Sep 12. Do not re-open monthly pricing; Acme accepted annual billing with an 8% discount.",
+      "Open commitment: send the SOC 2 Type II report by Sep 12. Do not re-open monthly pricing; Acme accepted annual billing with an 8% discount.",
   };
 }

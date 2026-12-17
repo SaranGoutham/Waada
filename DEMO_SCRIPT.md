@@ -1,42 +1,35 @@
 # Demo Script
 
-## A. The 60-second live demo (judges)
+## A. 60-second live flow (web app)
 
-**Pre-stage:** terminal open, font size 16+, two panes ready. Account `acme` already seeded.
+Preload: account "Acme Corp" with `seed/acme/` imported, Hindsight and LLM
+configured, Brief tab open in a second tab as backup.
 
-| t | Say | Show |
+| Time | Say | Show |
 |---|---|---|
-| 0:00 | *"Acme Corp, an $86K deal. Alex built this relationship over six weeks — every call, every email, remembered by Waada."* | `python -m waada.cli ask acme "What's the latest with Acme?"` (quick answer) |
-| 0:10 | *"On Friday, Alex quit."* | — |
-| 0:15 | *"Here's what a new AE gets from the CRM alone."* | `python -m waada.cli amnesia acme` → generic output that restarts discovery and re-raises pricing |
-| 0:25 | *"Here's what they get with Waada."* | `python -m waada.cli brief acme` |
-| 0:35 | Point at the brief line by line: *"Do NOT re-open pricing — resolved Aug 12. Alex promised security docs Sep 2 — still undelivered. Priya's own words to lead with."* | Scroll slowly through the briefing output |
-| 0:50 | *"Questions the new AE has to re-ask: seven. With Waada: zero. Memory that survives the handoff."* | Metric slide / terminal banner |
+| 0:00 | "Our best rep just quit. The CRM kept the stage and amount — everything else was in their head." | Dashboard, open Acme |
+| 0:10 | "Waada imported their emails, Slack, and call transcripts into a memory bank for this account." | Sources tab, imported list |
+| 0:20 | "The brief leads with what we still owe: the SOC 2 report promised Sep 2, still open." | Brief tab, Open promises |
+| 0:35 | "And what not to say: monthly pricing was settled — annual billing, 8% discount. Don't re-open it." | Brief tab, Don't reopen |
+| 0:45 | "Ask it what changed since July — go-live moved Q3 to Q4, with sources." | Ask tab, suggested question |
+| 0:55 | "Same brief, pulled through MCP into an AI client. Memory that survives the handoff." | MCP client calling `brief` / `list_commitments` |
 
-**Rules:** no reading verbatim; keep it conversational; if something glitches, say *"this is a live LLM"* and keep moving.
+Optional if time: Compare tab — CRM-only vs summary-only vs Waada.
 
-## B. The 2–5 minute video (content-guide structure)
+Rules: keep it conversational; if a live call is slow, say so and switch to
+the preloaded tab; never claim measured results beyond
+[docs/decisions/llm/evals.md](docs/decisions/llm/evals.md).
 
-1. **Intro (30s)** — who you are; one sentence: *"Sales deals die when reps leave, because context lives in their heads. Waada gives every deal a memory that survives the handoff."*
-2. **The problem (30s)** — show the amnesia baseline; quote the Reddit pain: *"we lost like 3 deals in the first week because new people had zero context."*
-3. **Live demo (2–3 min)** — the full walkthrough:
-   - Seed command → open the Hindsight UI to show retained memories
-   - `brief`, `ask` (including *"What changed since July?"*), `handoff-report`
-   - Show one `retain()`/`recall()` call in code (`waada/memory.py`) — the "memory is real" moment
-4. **Wrap (30s)** — one takeaway: *"The CRM remembers fields. Hindsight lets the agent remember what actually happened — and that's what survives turnover."*
+## B. 2–5 minute video outline
 
-## C. Five YouTube title options
-
-1. Our Best Sales Rep Quit — This Agent Remembered Everything
-2. I Built an AI That Remembers Deals After the Rep Leaves
-3. The CRM Can't Remember This. Hindsight Can.
-4. Zero Repeats: An Agent That Survives Sales Handoffs
-5. Your Deals Die at Handoff — I Built the Fix
-
-## D. Recording checklist
-
-- [ ] 1080p screen recording (OBS / Loom / QuickTime); webcam overlay preferred
-- [ ] Terminal font enlarged; notifications off; unrelated tabs closed
-- [ ] Practice once end-to-end before recording
-- [ ] Thumbnail via Nano Banana (16:9, include a team photo if possible)
-- [ ] Publish as PUBLIC on YouTube with the thumbnail
+1. **Intro (30s)** — "Sales deals die when reps leave, because context lives
+   in their heads. Waada gives every deal a memory that survives the
+   handoff."
+2. **Problem (30s)** — CRM fields vs the invisible loss: promises,
+   objections, stakeholder dynamics.
+3. **Live demo (2–3 min)** — import seed exports, Brief (open promise
+   first, landmine), Promises ledger, Ask "What changed since July?",
+   Compare baselines, then the same brief through MCP. Show one
+   retain/recall call in `packages/core/src/memory/hindsight.ts`.
+4. **Wrap (30s)** — "The CRM remembers fields. Waada remembers what
+   happened, what you owe, and what not to say."

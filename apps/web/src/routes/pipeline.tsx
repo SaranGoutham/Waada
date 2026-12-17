@@ -5,6 +5,7 @@ import { formatDate } from "../lib/format";
 import { getAccounts, getPipelineStats } from "../lib/server";
 
 export const Route = createFileRoute("/pipeline")({
+  head: () => ({ meta: [{ title: "Pipeline — Waada" }] }),
   validateSearch: z.object({ account: z.string().optional() }),
   loaderDeps: ({ search }) => ({ account: search.account }),
   loader: async ({ deps }) => {
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/pipeline")({
   },
   component: Pipeline,
   errorComponent: ({ error }) => (
-    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-950">
+    <p role="alert" className="alert-error">
       {error instanceof Error ? error.message : "Something went wrong. Check the server log."}
     </p>
   ),
@@ -26,7 +27,7 @@ function Pipeline() {
   const { accounts, stats } = Route.useLoaderData();
   const selectedSlug = Route.useSearch().account ?? accounts[0]?.slug;
   const stages = [
-    [Archive, "Sources", "Gmail · Slack · CRM · Meet · uploads"],
+    [Archive, "Sources", "Email, Slack and transcript uploads"],
     [FileArrowUp, "Ingest", "Parse · dates · people · dedupe"],
     [Brain, "Memory", "One bank per account"],
     [MagicWand, "Agent", "Commitments · landmines · brief · ask"],
@@ -36,7 +37,7 @@ function Pipeline() {
     <>
       <p className="page-eyebrow">Workspace</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight">Pipeline</h1>
-      <p className="mt-2 max-w-2xl text-slate-700 dark:text-slate-200">
+      <p className="mt-2 max-w-2xl text-[#5f5f5b]">
         A clear path from account history to the next conversation.
       </p>
       {accounts.length > 1 ? (
@@ -45,7 +46,7 @@ function Pipeline() {
           <select
             value={selectedSlug}
             onChange={(event) => window.location.assign(`/pipeline?account=${event.target.value}`)}
-            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 dark:border-slate-700 dark:bg-[#171d2c]"
+            className="mt-2 w-full rounded-md border border-[#94948f] bg-white px-3 py-2"
           >
             {accounts.map((account) => (
               <option key={account.slug} value={account.slug}>
@@ -55,26 +56,24 @@ function Pipeline() {
           </select>
         </label>
       ) : null}
-      <section className="surface mt-8 overflow-x-auto rounded-2xl border p-5 shadow-sm">
-        <div className="flex min-w-[720px] items-center justify-between gap-2">
+      <section className="surface mt-8 rounded-lg border p-5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-stretch md:justify-between">
           {stages.map(([Icon, label, description], index) => (
             <div key={label} className="contents">
-              <div className="w-32 rounded-2xl border border-sky-100 bg-sky-50 p-4 text-center dark:border-sky-500/20 dark:bg-sky-500/10">
+              <div className="rounded-lg border border-[#eaeaea] bg-[#f7f6f3] p-4 text-center md:w-32">
                 <Icon
                   size={24}
                   weight="duotone"
-                  className="mx-auto text-sky-700 dark:text-sky-200"
+                  className="mx-auto text-[#171716]"
                   aria-hidden="true"
                 />
-                <span className="mt-2 block text-xs font-bold text-sky-800 dark:text-sky-200">
-                  {label}
-                </span>
-                <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">{description}</p>
+                <span className="mt-2 block text-xs font-bold">{label}</span>
+                <p className="mt-1 text-xs text-[#5f5f5b]">{description}</p>
               </div>
               {index < stages.length - 1 ? (
                 <span
                   aria-hidden="true"
-                  className="flow-connector relative h-0.5 flex-1 bg-sky-200 dark:bg-sky-800"
+                  className="relative hidden h-0.5 flex-1 self-center bg-[#eaeaea] md:block"
                 />
               ) : null}
             </div>
@@ -94,42 +93,23 @@ function Pipeline() {
           />
         </div>
       ) : accounts.length ? (
-        <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
+        <p className="mt-5 rounded-lg border border-dashed border-[#94948f] p-4 text-sm text-[#5f5f5b]">
           Import files to see this account&apos;s pipeline.{" "}
           <Link
             to="/accounts/$slug/import"
             params={{ slug: selectedSlug ?? accounts[0].slug }}
-            className="font-semibold text-sky-700 underline dark:text-sky-300"
+            className="font-semibold underline underline-offset-4"
           >
             Import files
           </Link>
         </p>
       ) : (
-        <p className="mt-5 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-700 dark:text-slate-300">
+        <p className="mt-5 rounded-lg border border-dashed border-[#94948f] p-4 text-sm text-[#5f5f5b]">
           Create an account to see its pipeline.
         </p>
       )}
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {[
-          ["Collect", "Bring exported emails, messages, calls, and account records together."],
-          [
-            "Prepare",
-            "Waada reads the date, participants, and source while avoiding duplicate history.",
-          ],
-          ["Remember", "Each account keeps its own memory bank, so retrieval stays focused."],
-          [
-            "Act",
-            "The handoff starts with open promises and settled objections, then answers questions with sources.",
-          ],
-        ].map(([title, text]) => (
-          <article key={title} className="surface rounded-2xl border p-5">
-            <h2 className="font-semibold">{title}</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{text}</p>
-          </article>
-        ))}
-      </div>
       {accounts.length ? (
-        <p className="mt-6 text-sm text-slate-500">
+        <p className="mt-6 text-sm text-[#6b6b68]">
           Showing workspace context for{" "}
           {accounts.find((account) => account.slug === selectedSlug)?.name ?? accounts[0]?.name}.
         </p>
@@ -139,9 +119,9 @@ function Pipeline() {
 }
 function Stat({ value, label }: { value: number | string; label: string }) {
   return (
-    <div className="rounded-2xl bg-slate-900 p-5 text-slate-50">
+    <div className="surface rounded-lg border p-5">
       <p className="text-3xl font-semibold">{value}</p>
-      <p className="mt-1 text-sm text-indigo-100">{label}</p>
+      <p className="mt-1 text-sm text-[#5f5f5b]">{label}</p>
     </div>
   );
 }

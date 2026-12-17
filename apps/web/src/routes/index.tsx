@@ -1,7 +1,10 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/")({ component: Landing });
+export const Route = createFileRoute("/")({
+  head: () => ({ meta: [{ title: "Waada — deal continuity" }] }),
+  component: Landing,
+});
 const features = [
   ["Promise ledger", "Open, overdue, and delivered promises with the evidence behind each one."],
   ["Don't reopen", "Settled objections the next owner should not reopen."],
@@ -34,7 +37,7 @@ function Landing() {
           <a href="#how-it-works">How it works</a>
           <a href="#integrations">Integrations</a>
         </nav>
-        <Link to="/app" className="action-primary rounded-md px-3 py-2 text-sm font-semibold">
+        <Link to="/app" className="text-sm font-semibold underline underline-offset-4">
           Open dashboard
         </Link>
       </header>
@@ -50,7 +53,7 @@ function Landing() {
           </p>
           <Link
             to="/app"
-            className="mt-9 inline-flex items-center gap-2 text-sm font-semibold underline underline-offset-4"
+            className="action-primary mt-9 inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold"
           >
             Open dashboard <ArrowRight size={16} aria-hidden="true" />
           </Link>
@@ -78,7 +81,7 @@ function Landing() {
             <div className="mt-12 grid gap-4 md:grid-cols-5">
               {stages.map((stage, index) => (
                 <div key={stage} className="flow-stage">
-                  <span className="text-xs text-[#777774]">0{index + 1}</span>
+                  <span className="text-xs text-[#6b6b68]">0{index + 1}</span>
                   <p className="mt-4 font-semibold">{stage}</p>
                   <p className="mt-2 text-sm leading-6 text-[#5f5f5b]">{details[index]}</p>
                 </div>
@@ -94,7 +97,7 @@ function Landing() {
             <div>
               <p className="page-eyebrow">Integrations</p>
               <h2 className="mt-4 text-3xl font-semibold tracking-tight">
-                Built around the tools your team already uses.
+                Import exports today; direct connections are planned.
               </h2>
             </div>
             <Link to="/integrations" className="text-sm font-semibold underline underline-offset-4">
@@ -102,15 +105,15 @@ function Landing() {
             </Link>
           </div>
           <p className="mt-10 border-y border-[#eaeaea] py-6 text-sm font-medium tracking-wide text-[#5f5f5b]">
-            Gmail <span aria-hidden="true">·</span> Slack <span aria-hidden="true">·</span> HubSpot{" "}
-            <span aria-hidden="true">·</span> Google Meet <span aria-hidden="true">·</span> MCP
-            (Claude / Cursor) <span aria-hidden="true">·</span> Hindsight{" "}
-            <span aria-hidden="true">·</span> Groq
+            Email exports <span aria-hidden="true">·</span> Slack exports{" "}
+            <span aria-hidden="true">·</span> Call transcripts <span aria-hidden="true">·</span> CRM
+            records <span aria-hidden="true">·</span> MCP <span aria-hidden="true">·</span>{" "}
+            Hindsight <span aria-hidden="true">·</span> Groq
           </p>
         </section>
       </main>
       <footer className="border-t border-[#eaeaea]">
-        <p className="mx-auto max-w-6xl px-6 py-7 text-sm text-[#777774] sm:px-10">
+        <p className="mx-auto max-w-6xl px-6 py-7 text-sm text-[#6b6b68] sm:px-10">
           Waada keeps the thread intact.
         </p>
       </footer>

@@ -24,19 +24,29 @@ export async function ask(account: string, question: string, deps?: AgentDeps): 
   );
   let used = 0;
   const excerpts: string[] = [];
+  const included: typeof hits = [];
   for (const hit of hits) {
     const excerpt = `[${hit.date ?? "undated"}] (${hit.context ?? "no context"}): ${hit.text}`;
     const prefixLength = excerpts.length === 0 ? 2 : 3;
     const remaining = evidenceBudget - used - prefixLength;
     if (remaining <= 0) break;
     excerpts.push(excerpt.slice(0, remaining));
+    included.push(hit);
     used += prefixLength + Math.min(excerpt.length, remaining);
     if (excerpt.length > remaining) break;
+  }
+  if (excerpts.length === 0) {
+    return Answer.parse({
+      text: `That is not in memory for ${account}.`,
+      citations: [],
+    });
   }
   const text = await llm.chat({
     system: ASK_SYSTEM,
     user: askUser(question, excerpts),
   });
-  const citations = hits.map((h, i) => h.context ?? h.documentId ?? `excerpt ${i + 1}`);
+  const citations = [
+    ...new Set(included.map((h, i) => h.context ?? h.documentId ?? `excerpt ${i + 1}`)),
+  ];
   return Answer.parse({ text, citations });
 }

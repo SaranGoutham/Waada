@@ -1,5 +1,6 @@
 // landmines (M05): recall objections/resolutions → extract Landmine[].
 import { z } from "zod";
+import { WaadaError } from "../errors.ts";
 import { createLLM } from "../llm/index.ts";
 import { createLogger } from "../log.ts";
 import { createMemory } from "../memory/index.ts";
@@ -34,7 +35,7 @@ export async function landmines(account: string, deps?: AgentDeps): Promise<Land
   });
   if (!result) {
     log.warn("landmines: extract returned no valid object", { account });
-    return [];
+    throw new WaadaError("Could not read the account history for resolved objections. Try again.");
   }
   return result.landmines;
 }

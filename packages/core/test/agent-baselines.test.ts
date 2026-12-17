@@ -125,8 +125,8 @@ describe("truncateForBudget", () => {
 
   it("keeps the most recent content when over budget", () => {
     const out = truncateForBudget("x".repeat(100), 40);
-    expect(out).toContain("x".repeat(40));
-    expect(out).not.toContain("x".repeat(41));
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out).toContain("x".repeat(10));
     expect(out).toMatch(/omitted/i);
   });
 });
@@ -149,11 +149,11 @@ describe("compare", () => {
     expect(mem.calls.some((c) => c.method === "search")).toBe(true); // the Waada leg ran
   });
 
-  it("returns the error message in the failing column instead of throwing", async () => {
+  it("returns a friendly message in the failing column instead of throwing", async () => {
     const llm = new FakeLLM({ chat: ["crm column", "summary column"] });
     const columns = await compare("acme", { memory: new ThrowingMemory(), llm });
     expect(columns.crm).toBe("crm column");
     expect(columns.summary).toBe("summary column");
-    expect(columns.waada).toBe("boom: memory unavailable");
+    expect(columns.waada).toBe("This view could not be generated. Try again.");
   });
 });

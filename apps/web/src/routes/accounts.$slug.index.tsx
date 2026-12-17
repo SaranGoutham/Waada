@@ -1,21 +1,23 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { AccountHeader, AccountNav, SampleBanner, SourceChip } from "../components/account-nav";
 import { routeErrorMessage } from "../lib/error";
 import { briefSections, formatDate } from "../lib/format";
 import { getAccounts, getAppMode, getBrief, getPipelineStats } from "../lib/server";
 
 export const Route = createFileRoute("/accounts/$slug/")({
+  head: () => ({ meta: [{ title: "Brief — Waada" }] }),
   loader: async ({ params }) => {
-    const stats = await getPipelineStats({ data: { account: params.slug } });
+    const [accounts, stats, mode] = await Promise.all([
+      getAccounts(),
+      getPipelineStats({ data: { account: params.slug } }),
+      getAppMode(),
+    ]);
+    if (!accounts.some((account) => account.slug === params.slug)) throw notFound();
     if (!stats.interactions) {
       throw redirect({ to: "/accounts/$slug/import", params: { slug: params.slug } });
     }
-    return {
-      brief: await getBrief({ data: { account: params.slug } }),
-      mode: await getAppMode(),
-      accounts: await getAccounts(),
-      stats,
-    };
+    return { brief: await getBrief({ data: { account: params.slug } }), mode, accounts, stats };
   },
   component: BriefPage,
   errorComponent: ({ error }) => <RouteError error={error} />,
@@ -23,13 +25,15 @@ export const Route = createFileRoute("/accounts/$slug/")({
 
 function RouteError({ error }: { error: unknown }) {
   return (
-    <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-950">
+    <p role="alert" className="alert-error">
       {routeErrorMessage(error)}
     </p>
   );
 }
 
 function BriefPage() {
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
   const { brief, mode, accounts, stats } = Route.useLoaderData();
   const { slug } = Route.useParams();
   const accountName = accounts.find((account) => account.slug === slug)?.name ?? slug;
@@ -44,16 +48,30 @@ function BriefPage() {
         action={
           <button
             type="button"
-            onClick={() => window.location.reload()}
-            className="action-primary rounded-md px-3 py-2 text-sm font-semibold"
+            disabled={refreshing}
+            aria-busy={refreshing}
+            onClick={async () => {
+              setRefreshing(true);
+              try {
+                await router.invalidate();
+              } finally {
+                setRefreshing(false);
+              }
+            }}
+            className="action-primary rounded-md px-3 py-2 text-sm font-semibold disabled:opacity-60"
           >
-            Refresh brief
+            {refreshing ? "Refreshing…" : "Refresh brief"}
           </button>
         }
       />
       <AccountNav account={slug} />
       <section className="mt-7">
         <h2 className="text-xl font-semibold">Open promises</h2>
+        {brief.commitments.every((item) => item.status !== "open") ? (
+          <p className="mt-3 text-sm text-[#5f5f5b]">
+            No open promises found in the imported history.
+          </p>
+        ) : null}
         <div className="mt-3 grid gap-3">
           {brief.commitments
             .filter((item) => item.status === "open")
@@ -90,14 +108,21 @@ function BriefPage() {
       </section>
       <section className="mt-8">
         <h2 className="text-xl font-semibold">Don&apos;t reopen</h2>
+        {brief.landmines.length === 0 ? (
+          <p className="mt-3 text-sm text-[#5f5f5b]">
+            No settled objections found in the imported history.
+          </p>
+        ) : null}
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           {brief.landmines.map((item) => (
             <article key={item.topic} className="border border-[#eaeaea] bg-[#fbf3db] p-5">
               <h3 className="font-semibold">{item.topic}</h3>
-              <p className="mt-3 text-sm font-semibold text-[#956400]">
-                Don’t re-open: {item.guidance}
-              </p>
+              <p className="mt-3 text-sm font-semibold text-[#956400]">{item.guidance}</p>
               <p className="mt-3 text-sm text-[#5f5f5b]">{item.whatHappened}</p>
+              <p className="mt-2 text-sm text-[#5f5f5b]">
+                Settled: {item.resolution}
+                {item.date ? ` · ${formatDate(item.date)}` : ""}
+              </p>
               <div className="mt-3">
                 <SourceChip source={item.source} />
               </div>

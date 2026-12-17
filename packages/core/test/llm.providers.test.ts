@@ -140,3 +140,24 @@ describe("Groq GROQ_API_KEY env fallback", () => {
     }
   });
 });
+
+describe("provider credential fixes", () => {
+  it("accepts an OpenRouter key obtained via OAuth sign-in", () => {
+    expect(() =>
+      createLanguageModel({
+        provider: "openrouter",
+        model: "openai/gpt-4.1-mini",
+        credentials: { openrouter: { apiKey: "sk-or-test", via: "oauth" } },
+      }),
+    ).not.toThrow();
+  });
+
+  it("derives a transcription model from the Groq provider by default", () => {
+    const model = createTranscriptionModel({
+      provider: "groq",
+      model: "openai/gpt-oss-120b",
+      credentials: { groq: { apiKey: "gsk-test" } },
+    });
+    expect(model).toBeDefined();
+  });
+});
