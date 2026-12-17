@@ -5,6 +5,7 @@ import { formatDate } from "../lib/format";
 import { createAccount, getAccounts, getPipelineStats } from "../lib/server";
 
 export const Route = createFileRoute("/app")({
+  head: () => ({ meta: [{ title: "Accounts — Waada" }] }),
   loader: async () => {
     const accounts = await getAccounts();
     return {
@@ -40,7 +41,7 @@ function Dashboard() {
     }
   }
   return (
-    <div className="grid gap-14 lg:grid-cols-[1fr_18rem]">
+    <div className="grid gap-10 lg:grid-cols-[1fr_18rem] lg:gap-14">
       <section>
         <p className="page-eyebrow">Accounts</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">Your account handoffs</h1>
@@ -58,20 +59,23 @@ function Dashboard() {
               >
                 <div>
                   <p className="font-semibold">{account.name}</p>
-                  <p className="mt-1 text-sm text-[#777774]">
-                    {statsByAccount[account.slug]?.interactions ?? 0} interactions imported · Last
-                    import {formatDate(statsByAccount[account.slug]?.latestInteraction ?? null)}
+                  <p className="mt-1 text-sm text-[#6b6b68]">
+                    {statsByAccount[account.slug]?.interactions ?? 0} sources imported · Latest
+                    source {formatDate(statsByAccount[account.slug]?.latestInteraction ?? null)}
                   </p>
                 </div>
                 <ArrowRight size={18} aria-hidden="true" />
               </Link>
             ))
           ) : (
-            <p className="py-8 text-sm text-[#777774]">No accounts yet. Create one to begin.</p>
+            <p className="py-8 text-sm text-[#6b6b68]">No accounts yet. Create one to begin.</p>
           )}
         </div>
       </section>
-      <aside className="h-fit border border-[#eaeaea] bg-white p-6">
+      <aside
+        id="new-account"
+        className="order-first h-fit rounded-lg border border-[#eaeaea] bg-white p-6 lg:order-none"
+      >
         <h2 className="font-semibold">New account</h2>
         <form onSubmit={submit} className="mt-5 space-y-3">
           <label className="block text-sm" htmlFor="account-name">
@@ -81,7 +85,7 @@ function Dashboard() {
             id="account-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            className="w-full rounded-md border border-[#d8d8d5] px-3 py-2"
+            className="w-full rounded-md border border-[#94948f] px-3 py-2"
             required
           />
           <button
